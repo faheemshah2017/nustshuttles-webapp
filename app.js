@@ -43,6 +43,7 @@ authSecurity = function (req, res, next) {
 }
 
 // Initialize the app with a service account, granting admin privileges
+console.log("Firebase service account loaded:", serviceAccount.project_id, serviceAccount.client_email);
 firebaseAdmin.initializeApp({
   credential: firebaseAdmin.credential.cert(serviceAccount),
   // The database URL depends on the location of the database
@@ -52,6 +53,9 @@ firebaseAdmin.initializeApp({
 // As an admin, the app has access to read and write all data, regardless of Security Rules
 var db = firebaseAdmin.database();
 ref = db.ref("/");
+ref.child("_healthcheck").set({ lastBoot: new Date().toISOString() })
+  .then(() => console.log("Firebase: startup write OK, connection is healthy"))
+  .catch((e) => console.error("Firebase: startup write FAILED -", e && e.code, e && e.message));
 // ref.once("value", function (snapshot) {
 //   console.log(snapshot.val());
 // });

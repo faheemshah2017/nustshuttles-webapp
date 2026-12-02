@@ -228,9 +228,11 @@ function updateTracking(req,res,shuttleData,time,routeCheck){
       try{
         const child = ref.child(req.body.deviceId)
         await child.update(data);
+        console.log("firebase write OK for", req.body.deviceId)
       }
       catch(e){
-        console.log(e)
+        console.error("FIREBASE WRITE FAILED for deviceId", req.body.deviceId, "-", e && e.code, e && e.message);
+        console.error(e);
       }
     }
     delete req.body._id;
